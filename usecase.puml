@@ -1,0 +1,128 @@
+@startuml E-Game Video Tournament Use Case Diagram
+title E-Game Video Tournament Use Case Diagram
+
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #f8fbff
+  BorderColor #6b7a99
+}
+left to right direction
+
+actor "Player" as Player
+actor "Team Captain" as Captain
+actor "Team" as Team
+actor "Game Administrator" as Admin
+' actor "Payment Gateway" as PayGW <<external>> 
+
+Captain -|> Player
+
+
+rectangle "Tournament System" as System {
+
+  usecase "Register with Tournament" as UC_Register
+  usecase "Update Personal Information" as UC_UpdateInfo
+  usecase "Look Up Tournament Schedule" as UC_ViewSchedule
+  usecase "Send Message to Team Members" as UC_Message
+
+  usecase "Assign Team Members to Positions" as UC_AssignPos
+  together {
+    usecase "Add Position" as UC_AddPos
+    usecase "Update Position" as UC_UpdatePos
+    usecase "Delete Position" as UC_DeletePos
+  }
+
+  usecase "Assign Teams to Game Consoles" as UC_AssignConsoles
+  together {
+    usecase "Add Consoles" as UC_AddConsoles
+    usecase "Update Consoles" as UC_UpdateConsoles
+    usecase "Delete Consoles" as UC_DeleteConsoles
+  }
+  
+  usecase "Create Tournament Schedule" as UC_CreateSchedule
+  together {
+    usecase "Add Schedule" as UC_AddSchedule
+    usecase "Update Schedule" as UC_UpdateSchedule
+    usecase "Delete Schedule" as UC_DeleteSchedule
+  }
+
+  usecase "Register Team" as UC_RegisterTeam
+  usecase "Pay Team Registration Fees" as UC_PayFees
+
+  usecase "Verify Teams" as UC_VerifyTeams
+
+  usecase "Authenticate User" as UC_Auth
+  usecase "Validate Team Roster" as UC_ValidateRoster
+  usecase "Select Payment Method" as UC_SelectPayMethod
+  usecase "Validate Payment" as UC_ValidatePayment
+  usecase "Notify Team" as UC_NotifyTeam
+
+  usecase "TimeOut" as EX_Timeout <<exception>>
+  usecase "TransactionAbort" as EX_Abort <<exception>>
+  usecase "GameConsoleNotAvailable" as EX_ConsoleNA <<exception>>
+  usecase "PaymentMethodRejected" as EX_PayRejected <<exception>>
+}
+
+'Associations
+Player --> UC_Register
+Player --> UC_UpdateInfo
+Player --> UC_ViewSchedule
+Player --> UC_Message
+
+Team --> UC_ViewSchedule
+Team --> UC_NotifyTeam
+
+Captain --> UC_AssignPos
+Captain --> UC_RegisterTeam
+Captain --> UC_PayFees
+
+Admin --> UC_VerifyTeams
+Admin --> UC_AssignConsoles
+Admin --> UC_CreateSchedule
+
+' PayGW --> UC_ValidatePayment
+
+' Includes
+UC_Register --> (UC_Auth) : <<include>>
+UC_UpdateInfo --> (UC_Auth) : <<include>>
+UC_ViewSchedule --> (UC_Auth) : <<include>>
+UC_Message --> (UC_Auth) : <<include>>
+UC_RegisterTeam --> (UC_Auth) : <<include>>
+UC_PayFees --> (UC_Auth) : <<include>>
+
+UC_AssignPos --> (UC_AddPos) : <<include>>
+UC_AssignPos --> (UC_UpdatePos) : <<include>>
+UC_AssignPos --> (UC_DeletePos) : <<include>>
+
+UC_AssignConsoles --> (UC_AddConsoles) : <<include>>
+UC_AssignConsoles --> (UC_UpdateConsoles) : <<include>>
+UC_AssignConsoles --> (UC_DeleteConsoles) : <<include>>
+
+UC_CreateSchedule --> (UC_AddSchedule) : <<include>>
+UC_CreateSchedule --> (UC_UpdateSchedule) : <<include>>
+UC_CreateSchedule --> (UC_DeleteSchedule) : <<include>>
+
+UC_VerifyTeams --> (UC_ValidateRoster) : <<include>>
+UC_CreateSchedule --> (UC_NotifyTeam) : <<include>>
+UC_VerifyTeams --> (UC_NotifyTeam) : <<include>>
+
+UC_PayFees --> (UC_SelectPayMethod) : <<include>>
+UC_PayFees --> (UC_ValidatePayment) : <<include>>
+
+' Extends
+EX_Timeout ..l. UC_PayFees : <<extend>>
+EX_Timeout .. UC_AssignConsoles : <<extend>>
+EX_Timeout .. UC_CreateSchedule : <<extend>>
+
+EX_Abort .. UC_Register : <<extend>>
+EX_Abort .. UC_RegisterTeam : <<extend>>
+EX_Abort .. UC_PayFees : <<extend>>
+
+EX_ConsoleNA .. UC_AssignConsoles : <<extend>>
+
+EX_PayRejected .. UC_PayFees : <<extend>>
+
+' Added directional hint to avoid overlaps from player
+Captain   -[hidden]left- Player
+
+@enduml
